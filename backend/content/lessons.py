@@ -103,9 +103,9 @@ Try inspecting the results dataset:""",
         ],
         "prelude": "",
         "exercise": {
-            "prompt": "Print the **shape** of `bios` and the **column names** of `results`. Use `print()` for both.",
-            "solution": "print(bios.shape)\nprint(results.columns.tolist())",
-            "test_fn": "lambda result: True",
+            "prompt": "Call `.info()` on `bios` to inspect its column names and types — `.info()` writes directly to the output panel, no `print()` needed. Then on a new line, return `results.head()` to preview the competition data as a table.",
+            "solution": "bios.info()\nresults.head()",
+            "test_fn": "lambda result: isinstance(result, __import__('pandas').DataFrame) and 'year' in result.columns",
         },
     },
     {
