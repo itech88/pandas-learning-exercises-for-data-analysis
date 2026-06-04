@@ -329,3 +329,33 @@ class TestValidateExercise:
             "lambda result: True",
         )
         assert result["passed"] is True
+
+    def test_test_fn_can_reference_dataset_variable(self):
+        """
+        Regression: validate_exercise evalled test_fn with only {pd, np},
+        so any test_fn referencing 'coffee', 'bios', etc. raised NameError.
+        Fix: SHARED_DATA copies are now injected into the test_fn eval namespace.
+        """
+        result = validate(
+            "coffee.sort_values('Units Sold', ascending=False)",
+            "lambda result: isinstance(result, __import__('pandas').DataFrame) and len(result) == len(coffee)",
+        )
+        assert result["passed"] is True, (
+            f"test_fn referencing 'coffee' must not raise NameError — got: {result['message']}"
+        )
+
+    def test_test_fn_references_bios(self):
+        """Same regression check using bios — ensures all datasets are in test_fn scope."""
+        result = validate(
+            "bios[bios['born_country'] == 'USA']",
+            "lambda result: len(result) < len(bios)",
+        )
+        assert result["passed"] is True
+
+    def test_test_fn_name_error_reported_as_failure(self):
+        """A test_fn referencing a truly undefined variable fails gracefully."""
+        result = validate(
+            "coffee.head()",
+            "lambda result: len(result) == len(not_a_real_var)",
+        )
+        assert result["passed"] is False

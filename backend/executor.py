@@ -138,7 +138,10 @@ def validate_exercise(student_code: str, test_fn_str: str, prelude: str = "") ->
         except Exception:
             result = None
 
-        test_fn = eval(test_fn_str, {"pd": pd, "np": np})  # noqa: S307
+        test_fn = eval(  # noqa: S307
+            test_fn_str,
+            {"pd": pd, "np": np, **{k: v.copy() for k, v in SHARED_DATA.items()}},
+        )
         passed = bool(test_fn(result))
         message = "Correct! Well done." if passed else "Not quite — check the column names or filter conditions."
 
