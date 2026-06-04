@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0d1117;
+  color: #e6edf3;
+  font-family: system-ui, -apple-system, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Markdown content inside lesson explanations */
+.lesson-md h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e6edf3;
+  margin-bottom: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.lesson-md h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #c9d1d9;
+  margin-bottom: 0.5rem;
+  margin-top: 1rem;
+}
+
+.lesson-md p {
+  color: #8b949e;
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-md code {
+  background: #161b22;
+  color: #79c0ff;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+.lesson-md pre {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.lesson-md pre code {
+  background: none;
+  padding: 0;
+  color: #e6edf3;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lesson-md ul, .lesson-md ol {
+  padding-left: 1.5rem;
+  color: #8b949e;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-md li {
+  margin-bottom: 0.25rem;
+  line-height: 1.6;
+}
+
+.lesson-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.lesson-md th {
+  background: #161b22;
+  color: #79c0ff;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 2px solid #30363d;
+}
+
+.lesson-md td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid #21262d;
+  color: #c9d1d9;
+}
+
+.lesson-md blockquote {
+  border-left: 3px solid #388bfd;
+  padding-left: 1rem;
+  color: #8b949e;
+  font-style: italic;
+  margin: 0.75rem 0;
+}
+
+/* Output table */
+.output-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.output-table th {
+  background: #1c2128;
+  color: #79c0ff;
+  padding: 0.35rem 0.75rem;
+  text-align: left;
+  border-bottom: 2px solid #30363d;
+  white-space: nowrap;
+}
+
+.output-table td {
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid #21262d;
+  color: #c9d1d9;
+  white-space: nowrap;
+}
+
+.output-table tr:hover td {
+  background: #161b22;
+}
+
+/* CodeMirror overrides */
+.cm-editor {
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 3px;
+}
