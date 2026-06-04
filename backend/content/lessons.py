@@ -244,9 +244,9 @@ Try reading the value at row 5, column "Coffee Type":""",
         ],
         "prelude": "coffee = coffee.copy()",
         "exercise": {
-            "prompt": "Use `.iat` to read the value at **row position 2, column position 1** (0-based). Then print it with `print()`.",
-            "solution": "print(coffee.iat[2, 1])",
-            "test_fn": "lambda result: True",
+            "prompt": "Use `.iat` to read the value at **row position 2, column position 1** (0-based). Just write the expression — the value displays automatically, no `print()` needed.",
+            "solution": "coffee.iat[2, 1]",
+            "test_fn": "lambda result: isinstance(result, str) and result != ''",
         },
     },
     {

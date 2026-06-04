@@ -32,26 +32,30 @@ def _check_blocked(code: str) -> str | None:
     return None
 
 
-def _maybe_table(namespace: dict, last_line: str) -> dict | None:
-    """Try to eval the last code line and return a table dict if it's a DataFrame/Series."""
+def _eval_last_line(namespace: dict, last_line: str):
+    """
+    Evaluate the last line of student code and return (result, evaled).
+    Returns (None, False) if the line shouldn't be auto-displayed
+    (assignments, print calls, blank lines, comments).
+    """
     line = last_line.strip()
     if not line or line.startswith(("#", "print", "display", "=")):
-        return None
+        return None, False
     try:
         result = eval(line, namespace)  # noqa: S307
+        return result, True
     except Exception:
-        return None
-
-    if isinstance(result, pd.DataFrame):
-        return result.head(20).to_dict(orient="split")
-    if isinstance(result, pd.Series):
-        return result.head(20).reset_index().to_dict(orient="split")
-    return None
+        return None, False
 
 
 def execute_code(code: str, prelude: str = "") -> dict:
     """
     Run student code in a sandboxed namespace.
+
+    The last expression is auto-displayed like a Jupyter cell:
+      - DataFrame / Series  → rendered as a table
+      - Any other value     → repr() written to stdout
+      - None / assignment   → no output added
 
     Returns:
         {
@@ -81,7 +85,17 @@ def execute_code(code: str, prelude: str = "") -> dict:
             exec(compile(full_code, "<student>", "exec"), namespace)  # noqa: S102
 
         last_line = code.strip().split("\n")[-1]
-        table = _maybe_table(namespace, last_line)
+        result, evaled = _eval_last_line(namespace, last_line)
+
+        if evaled:
+            if isinstance(result, pd.DataFrame):
+                table = result.head(20).to_dict(orient="split")
+            elif isinstance(result, pd.Series):
+                table = result.head(20).reset_index().to_dict(orient="split")
+            elif result is not None:
+                # Scalar (int, float, str, tuple, numpy scalar, etc.)
+                # Mirror Jupyter: write repr to stdout so it appears as output
+                stdout_buf.write(repr(result) + "\n")
 
     except Exception:
         error = traceback.format_exc()
