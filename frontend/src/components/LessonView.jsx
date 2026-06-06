@@ -11,8 +11,6 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
   const [lesson, setLesson] = useState(null)
   const [fetchError, setFetchError] = useState(null)
   const [code, setCode] = useState('')
-  const [hintIndex, setHintIndex] = useState(-1)
-  const [showSolution, setShowSolution] = useState(false)
   const [exerciseDone, setExerciseDone] = useState(false)
   const { result, loading, run, clearResult } = useExecute()
   const contentRef = useRef(null)
@@ -22,8 +20,6 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
     setLesson(null)
     setFetchError(null)
     setCode('')
-    setHintIndex(-1)
-    setShowSolution(false)
     setExerciseDone(false)
     clearResult()
 
@@ -65,17 +61,6 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
     run(code, lesson.prelude)
   }
 
-  function handleHint() {
-    if (!lesson.hints?.length) return
-    setHintIndex(prev => Math.min(prev + 1, lesson.hints.length - 1))
-  }
-
-  function handleShowSolution() {
-    setCode(lesson.solution_code)
-    setShowSolution(true)
-    clearResult()
-  }
-
   function handleExerciseComplete() {
     setExerciseDone(true)
     onComplete?.(lessonId)
@@ -104,7 +89,7 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
         dangerouslySetInnerHTML={{ __html: marked.parse(lesson.explanation) }}
       />
 
-      {/* Editor */}
+      {/* Example editor */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-[#8b949e] font-mono">Try it</span>
@@ -113,8 +98,8 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
         <CodeEditor value={code} onChange={setCode} onRun={handleRun} />
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center gap-2 flex-wrap">
+      {/* Run button only — hints and solution belong on the exercise */}
+      <div className="flex items-center gap-2">
         <button
           onClick={handleRun}
           disabled={loading}
@@ -125,44 +110,16 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
             : '▶ Run Code'
           }
         </button>
-
-        {lesson.hints?.length > 0 && (
-          <button
-            onClick={handleHint}
-            disabled={hintIndex >= lesson.hints.length - 1}
-            className="px-3 py-1.5 border border-[#30363d] text-[#8b949e] hover:text-[#c9d1d9] hover:border-[#8b949e] disabled:opacity-40 text-sm rounded-md transition-colors"
-          >
-            Hint {hintIndex >= 0 ? `${hintIndex + 1}/${lesson.hints.length}` : ''}
-          </button>
-        )}
-
-        <button
-          onClick={handleShowSolution}
-          className="px-3 py-1.5 border border-[#30363d] text-[#8b949e] hover:text-[#c9d1d9] hover:border-[#8b949e] text-sm rounded-md transition-colors"
-        >
-          Show Solution
-        </button>
-
-        {showSolution && (
-          <span className="text-[#f78166] text-xs">Solution loaded into editor</span>
-        )}
       </div>
 
-      {/* Hint text */}
-      {hintIndex >= 0 && lesson.hints[hintIndex] && (
-        <div className="flex items-start gap-2 bg-[#161b22] border border-[#388bfd33] rounded-md px-4 py-3 text-sm text-[#79c0ff]">
-          <span className="shrink-0">💡</span>
-          <span>{lesson.hints[hintIndex]}</span>
-        </div>
-      )}
-
-      {/* Output */}
+      {/* Example output */}
       <OutputPanel result={result} loading={loading} />
 
-      {/* Exercise */}
+      {/* Exercise — hints and solution live here */}
       {lesson.exercise && (
         <ExercisePanel
           exercise={lesson.exercise}
+          hints={lesson.hints}
           prelude={lesson.prelude}
           onComplete={handleExerciseComplete}
           nextLesson={nextLesson}
@@ -170,7 +127,6 @@ export default function LessonView({ lessonId, onComplete, onNavigate }) {
         />
       )}
 
-      {/* Bottom spacer */}
       <div className="h-6" />
     </div>
   )

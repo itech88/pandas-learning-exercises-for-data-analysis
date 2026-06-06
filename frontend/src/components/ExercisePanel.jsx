@@ -3,8 +3,10 @@ import CodeEditor from './CodeEditor'
 import OutputPanel from './OutputPanel'
 import { useValidate, useExecute } from '../api/hooks'
 
-export default function ExercisePanel({ exercise, prelude, onComplete, nextLesson, onNext }) {
+export default function ExercisePanel({ exercise, hints = [], prelude, onComplete, nextLesson, onNext }) {
   const [code, setCode] = useState('')
+  const [hintIndex, setHintIndex] = useState(-1)
+  const [showSolution, setShowSolution] = useState(false)
   const { validation, loading: validating, validate, clearValidation } = useValidate()
   const { result, loading: executing, run, clearResult } = useExecute()
 
@@ -14,7 +16,6 @@ export default function ExercisePanel({ exercise, prelude, onComplete, nextLesso
 
   async function handleSubmit() {
     if (!code.trim()) return
-    // Run both in parallel: grade the answer AND produce visible output
     await Promise.all([
       validate(code, exercise.test_fn, prelude),
       run(code, prelude),
@@ -25,6 +26,17 @@ export default function ExercisePanel({ exercise, prelude, onComplete, nextLesso
     setCode(val)
     if (validation) clearValidation()
     if (result) clearResult()
+  }
+
+  function handleHint() {
+    setHintIndex(prev => Math.min(prev + 1, hints.length - 1))
+  }
+
+  function handleShowSolution() {
+    setCode(exercise.solution)
+    setShowSolution(true)
+    clearValidation()
+    clearResult()
   }
 
   const loading = validating || executing
@@ -50,8 +62,8 @@ export default function ExercisePanel({ exercise, prelude, onComplete, nextLesso
         />
       </div>
 
-      {/* Actions + pass/fail feedback */}
-      <div className="px-4 py-3 bg-[#161b22] border-t border-[#30363d] flex items-center gap-3 flex-wrap">
+      {/* Actions row: Submit + Hint + Show Solution + feedback */}
+      <div className="px-4 py-3 bg-[#161b22] border-t border-[#30363d] flex items-center gap-2 flex-wrap">
         <button
           onClick={handleSubmit}
           disabled={loading || !code.trim()}
@@ -60,7 +72,28 @@ export default function ExercisePanel({ exercise, prelude, onComplete, nextLesso
           {loading ? 'Running…' : 'Submit'}
         </button>
 
-        {validation && (
+        {hints.length > 0 && (
+          <button
+            onClick={handleHint}
+            disabled={hintIndex >= hints.length - 1}
+            className="px-3 py-1.5 border border-[#30363d] text-[#8b949e] hover:text-[#c9d1d9] hover:border-[#8b949e] disabled:opacity-40 text-sm rounded-md transition-colors"
+          >
+            Hint{hintIndex >= 0 ? ` ${hintIndex + 1}/${hints.length}` : ''}
+          </button>
+        )}
+
+        <button
+          onClick={handleShowSolution}
+          className="px-3 py-1.5 border border-[#30363d] text-[#8b949e] hover:text-[#c9d1d9] hover:border-[#8b949e] text-sm rounded-md transition-colors"
+        >
+          Show Solution
+        </button>
+
+        {showSolution && (
+          <span className="text-[#f78166] text-xs">Solution loaded into editor</span>
+        )}
+
+        {validation && !showSolution && (
           <span className={`text-sm font-medium ${validation.passed ? 'text-[#3fb950]' : 'text-[#f85149]'}`}>
             {validation.passed ? '✓ ' : '✗ '}{validation.message}
           </span>
@@ -76,7 +109,15 @@ export default function ExercisePanel({ exercise, prelude, onComplete, nextLesso
         )}
       </div>
 
-      {/* Output — always shown after submit so student sees what their code produced */}
+      {/* Hint text */}
+      {hintIndex >= 0 && hints[hintIndex] && (
+        <div className="flex items-start gap-2 bg-[#0d1117] border-t border-[#388bfd33] px-4 py-3 text-sm text-[#79c0ff]">
+          <span className="shrink-0">💡</span>
+          <span>{hints[hintIndex]}</span>
+        </div>
+      )}
+
+      {/* Output */}
       {(result || loading) && (
         <div className="border-t border-[#30363d]">
           <OutputPanel result={result} loading={loading} />
